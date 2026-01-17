@@ -125,7 +125,7 @@ For switching between the operating systems on (rooted) Android side you may use
 This could now be combined with [setting up a microSD](#booting-from-microsd) to keep Android with full 228 GiB `userdata` (which should even be untouched so far) while having Droidian fully installed on the card (minus `boot.img` on internal storage slot B). With it inserted `fastboot reboot` should boot into Droidian and you can skip forward to the [post-install steps](#some-post-install-stuff).
 
 #### Repartition userdata
-Keep in mind this is always going to be a **potentially dangerous operation** so proceed at your own risk and with great caution. For internal storage dual-boot the following pre-altered partition table options are available for simple download and ready to use:
+Keep in mind this is always going to be a **potentially dangerous operation** so proceed at your own risk and with great caution. This will also erase your current `userdata` so backup if you have anything important setup. For internal storage dual-boot the following pre-altered partition table options are available for simple download and ready to use:
 1. [`gpt_170G-userdata-56G-linux.bin`](https://github.com/JamiKettunen/droidian-zinwa-q25/raw/refs/heads/master/gpt/gpt_170G-userdata-56G-linux.bin): 75% (~170 GiB) `userdata` for Android, 25% (~56 GiB) `linux` for Droidian
 2. [`gpt_114G-userdata-114G-linux.bin`](https://github.com/JamiKettunen/droidian-zinwa-q25/raw/refs/heads/master/gpt/gpt_114G-userdata-114G-linux.bin): 50% (~114 GiB) `userdata` for Android, 50% (~114 GiB) `linux` for Droidian
 3. [`gpt_56G-userdata-170G-linux.bin`](https://github.com/JamiKettunen/droidian-zinwa-q25/raw/refs/heads/master/gpt/gpt_56G-userdata-170G-linux.bin): 25% (~56 GiB) `userdata` for Android, 75% (~170 GiB) `linux` for Droidian
@@ -269,7 +269,7 @@ By default up to 50% of RAM (~6GB) can be lz4 compressed as needed similar to st
 ```sh
 sudo systemctl mask zramswap && sudo reboot
 ```
-alternatively tweak `/etc/default/zramswap` with preferred compression algorith, size etc.
+alternatively tweak `/etc/default/zramswap` with preferred compression algorithm, size etc.
 
 
 ## Podman containers

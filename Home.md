@@ -1,6 +1,7 @@
 # droidian-zinwa-q25 wiki
 Welcome to the Droidian on Zinwa Q25 wiki!
 
+
 ## Known functionality issues
 1. Cellular modem
 - `pulseaudio` crashes upon answering so no call audio, will need `audio_policy_configuration.xml` tweaking..
@@ -10,7 +11,7 @@ Welcome to the Droidian on Zinwa Q25 wiki!
 2. MMS - despite configuring MMSC/APN details (https://apn.how) in Chatty's preferences I've not had this work so far, perhaps a `mmsd-tng` or more likely `ofono2mm` problem
 3. Battery life
 - needs work especially with cellular/WLAN enabled during screen off
-- `mobile-power-saver.service` masked for now due to it "randomly" freezing userspace processes without device being suspended
+- `mobile-power-saver.service` user-side service masked for now due to it "randomly" freezing userspace processes without device being suspended
 4. Display backlight control - unknown, my test unit has `ocp2131` IC instead of the final `rt4831a` one
 5. Non-QWERTY/English layouts (e.g. QWERTZ/AZERTY/Arabic) - untested so far, may need tweaks of `/etc/keyd/q25-qwerty-en.conf` ideally possible within the one file
 6. Keyboard - sym+e/r/z/x/m/0 hold combos eaten up by modified kernel https://github.com/wallComputer/bbqX0kbd_driver / https://github.com/solderparty/i2c_puppet fw
@@ -21,15 +22,12 @@ Welcome to the Droidian on Zinwa Q25 wiki!
 11. Camera - may not launch at times while Waydroid session is running
 12. Boot speed - Phosh at least can sometimes take even over a minute to show up including taking multiple tries of restarting `phosh.service`
 
-
 ### Program specific
-Phosh system shell: appears to crash "randomly" semi-often when interacting with the touchscreen(?) sometimes even soon after entering PIN
-Firefox: WebGL among other rendering is entirely dealt with in software for now until figured out sanbox/seccomp permitting libhybris to load libGLESv2.so etc
-
+1. Phosh system shell: appears to crash "randomly" semi-often when interacting with the touchscreen(?) sometimes even soon after entering PIN
+2. Firefox: WebGL among other rendering is entirely dealt with in software for now until figured out sanbox/seccomp permitting libhybris to load libGLESv2.so etc
 
 ### SD-card boot specific(?)
-vendor.hwcomposer-2-3 - Android service may "fail to get drm master" / try restarting `android.hardware.graphics.composer@2.1::IComposer/default` every second indefinitely on rare boots requiring full reboot
-
+1. `vendor.hwcomposer-2-3` - Android service may "fail to get drm master" / try restarting `android.hardware.graphics.composer@2.1::IComposer/default` every second indefinitely on rare boots requiring full reboot
 
 
 ## Flashing
@@ -42,11 +40,11 @@ To enter the main bootloader/fastboot mode mentioned later on here you'll either
 2. From Android with ADB Debugging enabled: `adb reboot bootloader`
 3. From Droidian: `sudo sh -c 'sync && reboot -f bootloader'` (also works: `sudo sh -c 'echo bootloader > /run/systemd/reboot-param && systemctl reboot'`)
 
-Similar deal also for `recovery` mode.
+Similar deal also for `recovery` mode replacing `bootloader` with it in the above steps.
 
 
 ### Preparations
-1. Unlock bootloader as needed: https://duc1607.notion.site/Unlock-Bootloader-2a5709b7d17c8078afc5cbfbed3c2cf1
+1. [Unlocked bootloader](https://duc1607.notion.site/Unlock-Bootloader-2a5709b7d17c8078afc5cbfbed3c2cf1)
 2. Stay in or enter bootloader mode again
 3. Download [latest ready-to-flash release artifacts](https://github.com/JamiKettunen/droidian-zinwa-q25/releases/latest) (or create your own as per [the rootfs gist](https://gist.github.com/JamiKettunen/197bbb3f46045cf4d3734128b9d9ced7) & [kernel build steps](#kernel-source-and-building-bootimg))
 
@@ -58,35 +56,79 @@ fastboot flash boot droidian-boot-gki-5.10.247.img
 fastboot flash userdata droidian-lvm-q25-*.img
 fastboot reboot
 ```
+after which Droidian would already be installed and ready for [post-install steps](#some-post-install-stuff) etc.
 
-Doing the same from an SD card is also possible instead of internal storage if preferred, flashing it on a Linux host PC could look like:
+#### Booting from microSD
+Instead of flashing `userdata` of internal storage booting from a flashed SD card partition is also possible if preferred, flashing it on a Linux host PC could look like:
 ```sh
 sudo dd if=droidian-lvm-q25-*.img of=/dev/sdXY bs=4M conv=fsync status=progress
 ```
-Where `sdXY` should be replaced with a (newly created) partition dedicated for Droidian, it may also be of form `mmcblkXpY` especially with built-in card readers
+where `sdXY` should be replaced with a (newly created) partition dedicated for Droidian, it may also be of form `mmcblkXpY` especially with built-in card readers. With the flashed card installed in the device you may similarly skip forward to the [post-install steps](#some-post-install-stuff).
 
 
 ### Dual-boot
 This is where things can get interesting; not only can you boot Droidian from microSD and keep Android using `userdata` etc as normal but you could also even repartition the Q25's UFS internal storage and "donate" some `userdata` space for a new `linux` partition :)
 
-We'll start by assuming both slots have been flashed with up-to-date stock firmware, Android is kept on slot A and Droidian's `boot.img` will be on slot B:
+#### Firmware preparation/upgrade
+We'll flash both slots (A for Android, B for Droidian) with ideally an up-to-date stock firmware [as linked in step 1 of the rooting guide](https://duc1607.notion.site/Root-2b4709b7d17c80f1bdf2d5f2ac292924) to ensure no boot failures due to slot B being in an unknown state etc. With a terminal open in e.g. extracted `OS-quick-settings-1201-Q25-GMS-removed.zip` dir and Q25 in [bootloader mode](#entering-bootloaderfastboot-mode) (you can skip the next codeblock only if `fastboot getvar current-slot` is already `a` and you've confirmed the previously booted Android build to be identical in version):
 ```sh
-fastboot getvar current-slot   # ensure current (Android) slot is A
+fastboot flash preloader_a preloader_q20_v1_factory.bin
+fastboot flash vbmeta_a vbmeta.img
+fastboot flash vbmeta_system_a vbmeta_system.img
+fastboot flash vbmeta_vendor_a vbmeta_vendor.img
+fastboot flash md1img_a md1img.img
+fastboot flash spmfw_a spmfw.img
+fastboot flash pi_img_a pi_img.img
+fastboot flash dpm_a dpm.img
+fastboot flash scp_a scp.img
+fastboot flash sspm_a sspm.img
+fastboot flash mcupm_a mcupm.img
+fastboot flash gz_a gz.img
+fastboot flash lk_a lk.img
+fastboot flash boot_a boot.img
+fastboot flash vendor_boot_a vendor_boot.img
+fastboot flash dtbo_a dtbo.img
+fastboot flash tee_a tee.img
+fastboot flash logo logo.bin
+fastboot flash super super.img
+```
+Regardless if the above was skipped you must setup the firmware for Droidian's slot B (excluding shared `logo` & `super` partitions and `boot_b`):
+```sh
+fastboot flash preloader_b preloader_q20_v1_factory.bin
+fastboot flash vbmeta_b vbmeta.img
+fastboot flash vbmeta_system_b vbmeta_system.img
+fastboot flash vbmeta_vendor_b vbmeta_vendor.img
+fastboot flash md1img_b md1img.img
+fastboot flash spmfw_b spmfw.img
+fastboot flash pi_img_b pi_img.img
+fastboot flash dpm_b dpm.img
+fastboot flash scp_b scp.img
+fastboot flash sspm_b sspm.img
+fastboot flash mcupm_b mcupm.img
+fastboot flash gz_b gz.img
+fastboot flash lk_b lk.img
+fastboot flash vendor_boot_b vendor_boot.img
+fastboot flash dtbo_b dtbo.img
+fastboot flash tee_b tee.img
+```
+With the base firmware ready we can make the device use slot B (in case it wasn't already) and flash the Droidian `boot.img`:
+```sh
 fastboot set_active b flash boot_b droidian-boot-5.10.*.img
 ```
 
-As important caveats with a dual-boot setup: **DO NOT** use local OTA feature inside Android (or `adb sideload` in recovery) to update as this will overwrite the inactive (Droidian) B slot's `boot` partition replacing it with the new Android one instead. Unfortunately maybe the easiest way to deal with stock firmware updates in this situation is to do them via SP flash tool in `Download Only` mode (making sure to untick `userdata` to avoid data loss).
+As important caveats with a dual-boot setup: **DO NOT** use local OTA feature inside Android (or `adb sideload` in recovery) to update as this will overwrite the inactive (Droidian) B slot's `boot` partition replacing it with the new Android one instead.
 
-For switching between the operating systems on Android side you may use https://github.com/capntrips/BootControl and on Droidian e.g. `sudo android_bootctl set-active-boot-slot 0 && sudo reboot`. Alternatively `fastboot --set-active=other reboot` also can switch the OS via a PC.
+Best to initiate future Android side updates from a PC [by e.g. repeating the above again](#firmware-preparationupgrade). Afterwards in case of custom GSI ROMs etc enter FastbootD of recovery for flashing `system_a` as per usual. While technically when **not** using [repartitioned `userdata`](#repartition-userdata) you could instead of `fastboot` opt for doing Zinwa stock firmware updates via SP Flash Tool **with unticked `userdata` to avoid data loss** to slot A this leaves out slot B resulting in mixed version `vendor_boot` / `vendor_dlkm` etc potentially causing boot issues for Droidian.
+
+For switching between the operating systems on (rooted) Android side you may use https://github.com/capntrips/BootControl/releases/download/v1.0.0-alpha03/BootControl-v1.0.0-alpha03.apk and on Droidian e.g. `sudo android_bootctl set-active-boot-slot 0 && sudo reboot`. Alternatively via a PC `fastboot --set-active=other reboot` can also switch the OS slot.
+
+This could now be combined with [setting up a microSD](#booting-from-microsd) to keep Android with full 228 GiB `userdata` (which should even be untouched so far) while having Droidian fully installed on the card (minus `boot.img` on internal storage slot B). With it inserted `fastboot reboot` should boot into Droidian and you can skip forward to the [post-install steps](#some-post-install-stuff).
 
 #### Repartition userdata
-Keep in mind this is always going to be a **potentially dangerous operation** so proceed at your own risk and with great caution.
-
-If you plan to not dual-boot Droidian from a microSD the following pre-altered partition table options are available for simple download and ready to use:
+Keep in mind this is always going to be a **potentially dangerous operation** so proceed at your own risk and with great caution. For internal storage dual-boot the following pre-altered partition table options are available for simple download and ready to use:
 1. [`gpt_170G-userdata-56G-linux.bin`](https://github.com/JamiKettunen/droidian-zinwa-q25/raw/refs/heads/master/gpt/gpt_170G-userdata-56G-linux.bin): 75% (~170 GiB) `userdata` for Android, 25% (~56 GiB) `linux` for Droidian
 2. [`gpt_114G-userdata-114G-linux.bin`](https://github.com/JamiKettunen/droidian-zinwa-q25/raw/refs/heads/master/gpt/gpt_114G-userdata-114G-linux.bin): 50% (~114 GiB) `userdata` for Android, 50% (~114 GiB) `linux` for Droidian
 3. [`gpt_56G-userdata-170G-linux.bin`](https://github.com/JamiKettunen/droidian-zinwa-q25/raw/refs/heads/master/gpt/gpt_56G-userdata-170G-linux.bin): 25% (~56 GiB) `userdata` for Android, 75% (~170 GiB) `linux` for Droidian
-4. [`gpt_close-to-original.bin`](https://github.com/JamiKettunen/droidian-zinwa-q25/raw/refs/heads/master/gpt/gpt_close-to-original.bin): (close to) original primary GPT from my device in case of lost backups etc
 
 Pick wisely since there's no simple way to resize/move both filesystems inside the partitions, changing things up will always require wiping the related partition(s) afterward. Once you've downloaded your chosen `gpt_*.bin` prepare by backing up anything from `userdata` if needed (it'll be wiped), then setup https://github.com/bkerler/mtkclient and backup your primary and secondary GUID Partition Tables just in case:
 ```sh
@@ -97,24 +139,24 @@ Next repartition by writing the new primary GPT, for example:
 ```sh
 mtk wo 0x0 0x8000 gpt_170G-userdata-56G-linux.bin
 ```
-To revert back to the original state you'd just use your created backup `q25-original-gpt/gpt.bin` instead
-
-If all goes well you can try rebooting the device with `mtk reset` or (more likely) if that gets stuck just by holding power buttton for 8 seconds. You should prepare to enter bootloader mode again to finalize the process:
+If all goes well you can try rebooting the device with `mtk reset` or (more likely) when that gets stuck just by holding power buttton for 8 seconds. You should prepare to [enter bootloader mode](#entering-bootloaderfastboot-mode) one last time to finalize the flashing process after which you may finally check out some [post-install steps](#some-post-install-stuff):
 ```sh
 fastboot erase userdata
 fastboot flash linux droidian-lvm-q25-*.img
 fastboot reboot
 ```
 
+To revert back to the original partitioning state you'd just use your created backup `q25-original-gpt/gpt.bin` (or the in-repo [`gpt_untouched.bin`](https://github.com/JamiKettunen/droidian-zinwa-q25/raw/refs/heads/master/gpt/gpt_untouched.bin)) instead, or alternatively if you prefer and don't mind restoring fully back to a factory state including locked bootloader just use SP Flash Tool `Firmware Upgrade` mode with a stock ROM OS archive.
+
+
 ### Alternative way of flashing droidian-lvm.img
-If desired Droidian can also be trivially (at least from a Linux host PC) flashed without decompression on the host side via recovery mode with SSH. Once you have flashed whichever `boot` partition you intend to use reboot to recovery (e.g. `fastboot reboot recovery`), enter `q25-usbnet` on the Q25 keyboard and:
+With the `boot` partition already taken care of and the [device booted to `recovery` mode](#entering-bootloaderfastboot-mode) Droidian can also be trivially (at least from a Linux host PC) flashed without decompression on the host side with SSH if desired. In recovery enter `q25-usbnet` on the Q25 keyboard and:
 ```sh
 pv droidian-lvm.img.xz | ssh root@192.168.2.15 'xzcat | dd of=/dev/target bs=4M conv=fsync'
 ```
-Where `target` **must be replaced** with your desired partition for the Droidian install be it `mmcblk0p4` for the 4th SD card partition, `disk/by-partlabel/userdata` etc. Optionally replace `pv` with `cat` at cost of no progress monitoring. To internal storage writing should take under 3 minutes while an ok microSD could take 10 minutes.
+where `target` **must be replaced** with your desired partition for the Droidian install be it `mmcblk0p4` for the 4th SD card partition, `disk/by-partlabel/userdata` etc. Optionally replace `pv` with `cat` at cost of no progress monitoring. To internal storage writing should take under 3 minutes while an ok microSD could take 10 minutes.
 
 `ssh root@192.168.2.15 'reboot -f'` should boot you to Droidian
-
 
 
 ## Some post-install stuff
@@ -127,7 +169,6 @@ Mobile-friendly Linux apps of interest you may find on e.g. https://linuxphoneap
 Encryption of the Droidian installation is supported and can be enabled via Settings
 
 For touchpad mouse mode you may prefer having window close buttons: `gsettings set org.gnome.desktop.wm.preferences button-layout 'appmenu:close'`
-
 
 
 ## Keyboard layout
@@ -143,27 +184,25 @@ Originally I based `/etc/keyd/q25-qwerty-en.conf` on https://www.elecrow.com/b99
   - `Q` -> `Esc`
   - `Y` -> `
   - `N` -> `[` & `M` -> `]`
-- `Ctrl` + `Alt` + `T` stops/restarts your graphical session (tied to `android-service@hwcomposer.service`) and is planned to later toggle between it and [kmscon](https://github.com/kmscon/kmscon) providing a "TTY" experience once some additional bugs with it are fixed.
+- `Ctrl` + `Alt` + `T` stops/restarts your graphical session (tied to `android-service@hwcomposer.service`) and is planned to later toggle between it and [kmscon](https://github.com/kmscon/kmscon) providing a "TTY" experience once some additional bugs with it are fixed, or keeping them in mind test this early by follow the [steps from the README](https://github.com/JamiKettunen/droidian-zinwa-q25#special-features).
 
 Note that holding Sym/layer 2 doesn't work for some keys (2/3/7/8/0/.) due to conflicting kernel driver/firmware actions such as 0 toggling keyboard backlight. In general `keyd.rvaiya monitor -t` should be useful when tweaking the layout further.
 
 
-
-### Android
+## Android apps
 Waydroid facilitates Android app support through booting an LXC container instance. The OS images downloaded by default are degoogled (`VANILLA`) which you may change to `GAPPS` with https://github.com/droidian/droidian/wiki/Android-app-support#waydroid-with-gapps.
 
 Settings > Waydroid provides an easier way for initial setup (of `VANILLA` images from Droidian repos) as well as additional controls over the container once initialized with images.
 
 Afterward you could setup F-Droid, on `VANILLA` images setup [microG](https://github.com/microg/GmsCore/wiki) if desired etc.
 
-Funky app rotations may need `waydroid prop set persist.waydroid.height 720` (or even +1 still) and with gesture nav enabled + OSK disabled `735` should cover the expanded bottom Android bar too at the cost of making potentially even more content out of reach (Phosh reserved: 32px top & 15px bottom bars). It can be reset back with `waydroid prop set persist.waydroid.height ''`
+Funky app rotations/layouts may need `waydroid prop set persist.waydroid.height 720` (or even +1 still) and with gesture nav enabled + OSK disabled `735` should cover the expanded bottom Android bar too at the cost of making potentially even more content out of reach (Phosh reserved: 32px top & 15px bottom bars). It can be reset back with `waydroid prop set persist.waydroid.height ''`
 
 I've not yet done extensive battery life testing with Waydroid running in the background vs not but assume for now it'll contribute negatively to idle drain even if an app isn't in the foreground.
 
 
-
 ## SSH access
-```
+```sh
 sudo apt install -y openssh-server
 ```
 Then just connect as normal over WLAN IP. If you're feeling fancy even `ssh droidian@ZinwaQ25.local` may work (assuming necessary host PC mDNS setup). Enabled state can also be toggled from `Settings` > `System` > `Secure Shell`
@@ -178,7 +217,6 @@ sudo apt install -y droidian-quirks-devtools adaptation-hybris-devtools
 sudo sed -i 's/rndis\.usb0/ncm.usb0/' /usr/bin/usb-tethering && sudo reboot
 ```
 Afterward just `ssh droidian@10.15.19.82` away when plugged in!
-
 
 
 ## Remote control (VNC)
@@ -198,9 +236,8 @@ sudo apt purge --autoremove -y $wayvnc_builddeps
 ```
 
 
-
-## Switching to nightly/next
-Updating from stable/101 base to next/102 (NOTE: may be unbootable at times even, active nightly development branch of Droidian):
+## Switching to nightly/next/102
+This is the active development branch of Droidian based on `sid` (Debian unstable) instead of `trixie` (Debian 13) which the prebuilt images default to and it may even be unbootable at times. Regardless upgrading if desired is possible with:
 ```sh
 echo 'Acquire::Droidian::Version "next";' | sudo tee /etc/apt/apt.conf.d/90-droidian-snapshot
 sudo rm -rf /var/lib/apt/lists/*
@@ -214,33 +251,30 @@ sudo apt autoremove
 ```
 
 
-
 ## Logs
 If you're not actively or planning to look at `logcat` you could silencing nearly everything with `sudo setprop persist.log.tag S` to let `logd` sleep mode; reset with `setprop persist.log.tag ''`
 
-For persistent journal log storage on disk over 1 week (e.g. previous boot with `journalctl -b -1`) `sudo apt install droidian-quirks-journald-development`; this also happens to fix `journalctl --user` for which normally you'd need `--user-unit` instead. To revert back `sudo apt install droidian-quirks-journald-standard`
+For persistent journal log storage on disk over 1 week (e.g. previous boot with `journalctl -b -1`) `sudo apt install droidian-quirks-journald-development`; this also happens to fix `journalctl --user` (allowing `sudo usermod -rG systemd-journal droidian`) for which normally you'd need `--user-unit` instead. To revert back `sudo apt install droidian-quirks-journald-standard`
 
 Kernel panic logs once booted are moved to `/var/lib/systemd/pstore/` from `/sys/fs/pstore/`
 
 As for useful commands for their respective log viewing:
 - kernel: `dmesg -H` (or `dmesg -HW` excluding previous history)
-- systemd journal: `sudo journalctl -b` (or `journalctl -f`)
-- logcat: `sudo logcat -d | less` (or `sudo logcat -CT1`)
-
+- systemd journal: `journalctl -b` (or `journalctl -f`)
+- logcat: `sudo logcat -d | less` (or `sudo logcat -CT1`); see also https://developer.android.com/tools/logcat
 
 
 ## zram
 By default up to 50% of RAM (~6GB) can be lz4 compressed as needed similar to stock Android OS, if not wanted:
-```
+```sh
 sudo systemctl mask zramswap && sudo reboot
 ```
 alternatively tweak `/etc/default/zramswap` with preferred compression algorith, size etc.
 
 
-
 ## Podman containers
 This is a bit tricky since we cannot enable some typically wanted features such as `CONFIG_CGROUP_PIDS=y` & `CONFIG_POSIX_MQUEUE=y` as doing so breaks the GKI-based kernel KMI ABI (e.g. https://github.com/Anything-at-25-00/android_kernel_common_android12-5.10/commit/2476d26 also doesn't help), ideally we'd have device-specific kernel sources as otherwise this is going to get very tricky to solve..
-```
+```sh
 sudo apt install -y podman uidmap passt
 sudo cp /usr/share/containers/containers.conf /etc/containers/
 sudo sed -i 's/^#cgroups =.*/cgroups = "disabled"/; s:^#mounts =.*:mounts = ["type=bind,source=/dev/null,target=/dev/mqueue"]:' /etc/containers/containers.conf
@@ -253,10 +287,10 @@ With Wi-Fi enabled the above could cause a kernel stall due to a weird interacti
 While this generally should work now others like `distrobox` building on top of `podman` may still need additional hacks too..
 
 
-
 ## Kernel source and building boot.img
 GKI-based kernel source: https://gitlab.com/deathmist/kernel-android-common/-/tree/common-android12-5.10-droidian
-Build boot.img: clone https://gitlab.com/deathmist/halium-gki/tree/q25-droidian +
+
+To build `boot.img` clone https://gitlab.com/deathmist/halium-gki/tree/q25-droidian and:
 ```sh
 # NOTE: append " -m" for one-time https://en.wikipedia.org/wiki/Menuconfig; after ran once prefer
 #       tweaking cloned workdir/downloads/kernel-android-common/arch/arm64/configs/droidian.config
@@ -269,10 +303,8 @@ Keep in mind if an additionally enabled config (such as `CONFIG_CGROUP_PIDS=y`) 
 As interesting info for now I recently came across https://wiki.linuxfoundation.org/civilinfrastructureplatform/start#kernel_maintainership and it seems we're in luck to receive SLTS v5.10 maintenance until 2031-01 despite upstream EOL being under a year away now :)
 
 
-
 ## Internet in initramfs recovery
 While offline by default with a Linux host PC at least one can follow https://github.com/droidian/porting-guide/blob/master/debugging-tips.md#usb-networking replacing `$USB` with e.g. `enp47s0f3u1u1u1` or your equivalent network interface with the `192.168.2.x` IP and `10.15.19.100` with the earlier IP shown on the PC side to make it act as a router for the phone allowing for more advanced recovery operations.
-
 
 
 ## Make (re)booting 5 seconds faster

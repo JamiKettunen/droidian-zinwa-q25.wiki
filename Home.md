@@ -52,7 +52,7 @@ Similar deal also for `recovery` mode replacing `bootloader` with it in the abov
 ### Single-boot
 The simplest case is to boot Droidian only and use the whole 228 GiB `userdata` partition for the LVM image. First **uncompress** the downloaded `droidian-lvm-q25-*.img.xz` artifact and then:
 ```sh
-fastboot flash boot droidian-boot-gki-5.10.247.img
+fastboot flash boot droidian-boot-*.img
 fastboot flash userdata droidian-lvm-q25-*.img
 fastboot reboot
 ```

@@ -173,7 +173,7 @@ For touchpad mouse mode you may prefer having window close buttons: `gsettings s
 
 ## Keyboard layout
 Originally I based `/etc/keyd/q25-qwerty-en.conf` on https://www.elecrow.com/b9900-ble-usb-keyboard.html layouts (midway through the page in description) with some liberties taken such as:
-- Made `Shift`, & `Ralt` "latched" keys where holding works as normal, tapping once pairs it together with only the next pressed key and tapping twice toggles the modifier/layer until it's pressed once more.
+- Made `Shift` (`alt`), & `RAlt` (`sym`) "latched" keys where holding works as normal, tapping once pairs it together with only the next pressed key and tapping twice toggles the modifier/layer until it's pressed once more.
 - Toolbelt `Call end` & `Back` buttons double as alternative `Ctrl` & `Alt` keys respetively when held down
 - Sym/Layer 2 touchpad press is right click
 - Rshift/Layer 3:

@@ -175,8 +175,8 @@ For touchpad mouse mode you may prefer having window close buttons: `gsettings s
 Originally I based `/etc/keyd/q25-qwerty-en.conf` on https://www.elecrow.com/b9900-ble-usb-keyboard.html layouts (midway through the page in description) with some liberties taken such as:
 - Made `Shift` (`alt`), & `RAlt` (`sym`) "latched" keys where holding works as normal, tapping once pairs it together with only the next pressed key and tapping twice toggles the modifier/layer until it's pressed once more.
 - Toolbelt `Call end` & `Back` buttons double as alternative `Ctrl` & `Alt` keys respetively when held down
-- Sym/Layer 2 touchpad press is right click
-- Rshift/Layer 3:
+- `Sym`/Layer 2 touchpad press is right click
+- `RShift`/Layer 3:
   - Main layer `Shift` -> `Tab`
   - WASD arrow keys -> `PgUp`/`PgDown` & `Home`/`End`
   - `Call answer` -> `SysRq`/`PrtSc`
@@ -184,7 +184,7 @@ Originally I based `/etc/keyd/q25-qwerty-en.conf` on https://www.elecrow.com/b99
   - `Q` -> `Esc`
   - `Y` -> `
   - `N` -> `[` & `M` -> `]`
-- `Ctrl` + `Alt` + `T` stops/restarts your graphical session (tied to `android-service@hwcomposer.service`) and is planned to later toggle between it and [kmscon](https://github.com/kmscon/kmscon) providing a "TTY" experience once some additional bugs with it are fixed, or keeping them in mind test this early by follow the [steps from the README](https://github.com/JamiKettunen/droidian-zinwa-q25#special-features).
+- `Ctrl` + `Alt` + `Call end` stops/restarts your graphical session (tied to `android-service@hwcomposer.service`) and is planned to later toggle between it and [kmscon](https://github.com/kmscon/kmscon) providing a "TTY" experience once some additional bugs with it are fixed, or keeping them in mind test this early by follow the [steps from the README](https://github.com/JamiKettunen/droidian-zinwa-q25#special-features).
 
 Note that holding Sym/layer 2 doesn't work for some keys (2/3/7/8/0/.) due to conflicting kernel driver/firmware actions such as 0 toggling keyboard backlight. In general `keyd.rvaiya monitor -t` should be useful when tweaking the layout further.
 

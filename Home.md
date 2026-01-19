@@ -46,7 +46,7 @@ Similar deal also for `recovery` mode replacing `bootloader` with it in the abov
 ### Preparations
 1. [Unlocked bootloader](https://duc1607.notion.site/Unlock-Bootloader-2a5709b7d17c8078afc5cbfbed3c2cf1)
 2. Stay in or enter bootloader mode again
-3. Download [latest ready-to-flash release artifacts](https://github.com/JamiKettunen/droidian-zinwa-q25/releases/latest) (or create your own as per [the rootfs gist](https://gist.github.com/JamiKettunen/197bbb3f46045cf4d3734128b9d9ced7) & [kernel build steps](#kernel-source-and-building-bootimg))
+3. Download [latest ready-to-flash release artifacts](https://github.com/JamiKettunen/droidian-zinwa-q25/releases/latest) (or create your own with [`mkrootfs.sh`](https://github.com/JamiKettunen/droidian-zinwa-q25/blob/master/mkrootfs.sh) & [kernel build steps](#kernel-source-and-building-bootimg))
 
 
 ### Single-boot

@@ -70,7 +70,7 @@ where `sdXY` should be replaced with a (newly created) partition dedicated for D
 This is where things can get interesting; not only can you boot Droidian from microSD and keep Android using `userdata` etc as normal but you could also even repartition the Q25's UFS internal storage and "donate" some `userdata` space for a new `linux` partition :)
 
 #### Firmware preparation/upgrade
-We'll flash both slots (A for Android, B for Droidian) with ideally an up-to-date stock firmware [as linked in step 1 of the rooting guide](https://duc1607.notion.site/Root-2b4709b7d17c80f1bdf2d5f2ac292924) to ensure no boot failures due to slot B being in an unknown state etc. With a terminal open in e.g. extracted `OS-quick-settings-1201-Q25-GMS-removed.zip` dir and Q25 in [bootloader mode](#entering-bootloaderfastboot-mode) (you can skip the next codeblock only if `fastboot getvar current-slot` is already `a` and you've confirmed the previously booted Android build to be identical in version):
+We'll flash both slots (A for Android, B for Droidian) with ideally an up-to-date stock firmware [as linked in step 1 of the rooting guide](https://duc1607.notion.site/Root-2b4709b7d17c80f1bdf2d5f2ac292924) to ensure no boot failures due to slot B being in an unknown state etc. With a terminal open in e.g. extracted `OS-quick-settings-1201-Q25-GMS.zip` dir and Q25 in [bootloader mode](#entering-bootloaderfastboot-mode) (you can skip the next codeblock only if `fastboot getvar current-slot` is already `a` and you've confirmed the previously booted Android build to be identical in version):
 ```sh
 fastboot flash preloader_a preloader_q20_v1_factory.bin
 fastboot flash vbmeta_a vbmeta.img

@@ -189,6 +189,15 @@ Originally I based `/etc/keyd/q25-qwerty-en.conf` on https://www.elecrow.com/b99
 Note that holding Sym/layer 2 doesn't work for some keys (2/3/7/8/0/.) due to conflicting kernel driver/firmware actions such as 0 toggling keyboard backlight. In general `keyd.rvaiya monitor -t` should be useful when tweaking the layout further.
 
 
+## Display scaling
+You can tweak the Phosh shell (or rather its `phoc` Wayland compositor) scaling in `/etc/phosh/phoc.ini` with for example:
+- `1.0`: 720p default may be too small for some
+- `1.125`: 640p could be another still ok option
+- `1.25`: 576p is on the brink of too big already with UI elements like `Unlock` on lockscreen starting to clip off the screen, still largely usable
+
+Afterward `sudo systemctl restart phosh` to see the change in effect.
+
+
 ## Android apps
 Waydroid facilitates Android app support through booting an LXC container instance. The OS images downloaded by default are degoogled (`VANILLA`) which you may change to `GAPPS` with https://github.com/droidian/droidian/wiki/Android-app-support#waydroid-with-gapps.
 
@@ -287,8 +296,24 @@ With Wi-Fi enabled the above could cause a kernel stall due to a weird interacti
 While this generally should work now others like `distrobox` building on top of `podman` may still need additional hacks too..
 
 
+## Tweaking kernel cmdline
+To add e.g. `my_cmdline_arg` to the kernel `/proc/cmdline` you can:
+```sh
+sudo apt install -y mkbootimg avbtool
+cd /tmp
+slot_suffix=$(awk -F'"' '/androidboot.slot_suffix/ {print $2}' /proc/bootconfig)
+sudo unpack_bootimg --boot_img /dev/disk/by-partlabel/boot${slot_suffix} --format=mkbootimg | tee mkbootimg_args
+awk -i inplace -F"'" '{ print $1 "\"" $2 " my_cmdline_arg" "\"" }' mkbootimg_args
+bash -xc "mkbootimg $(cat mkbootimg_args) -o no-kb-bl-boot.img"
+avbtool add_hash_footer --image no-kb-bl-boot.img --partition_name 'boot' --partition_size $((64*2**20))
+sudo cp no-kb-bl-boot.img /dev/disk/by-partlabel/boot${slot_suffix}
+sudo reboot
+```
+To revert flash back [the original Droidian `boot.img`](#preparations) or do similar to above instead replacing the whole line starting with `awk -i` with `sed -i 's/ my_cmdline_arg//' mkbootimg_args`.
+
+
 ## Kernel source and building boot.img
-GKI-based kernel source: https://gitlab.com/deathmist/kernel-android-common/-/tree/common-android12-5.10-droidian
+GKI-based source: https://gitlab.com/deathmist/kernel-android-common/-/tree/common-android12-5.10-droidian
 
 To build `boot.img` clone https://gitlab.com/deathmist/halium-gki/tree/q25-droidian and:
 ```sh
@@ -301,6 +326,28 @@ fastboot flash boot workdir/tmp/partitions/boot.img reboot
 Keep in mind if an additionally enabled config (such as `CONFIG_CGROUP_PIDS=y`) breaks the KMI ABI it will prevent a successfull boot and there's likely no easy way around except hoping we get GPL2 device-specific sources or at least all the modifications done for Q25 from Zinwa; https://github.com/Anything-at-25-00/android_kernel_common_android12-5.10/commit/2476d26 in these cases may get you to rootfs but still without all normally loaded 330 modules up.
 
 As interesting info for now I recently came across https://wiki.linuxfoundation.org/civilinfrastructureplatform/start#kernel_maintainership and it seems we're in luck to receive SLTS v5.10 maintenance until 2031-01 despite upstream EOL being under a year away now :)
+
+
+## Keyboard
+An RP2040 microcontroller is powering the keyboard hw -> main CPU communication over I2C. The firmware is based on https://github.com/solderparty/i2c_puppet (v1.1 shipped so far) with https://github.com/wallComputer/bbqX0kbd_driver being the basis of Zinwa's modified `bbqX0kbd.ko` kernel driver which we so far don't have sources of (either)..
+
+### Using to control PC via USB
+While not exactly intended for it the [below firmware upgrade node](#applying-keyboard-firmware-upgrades) can be used to put the keyboard into "PC mode" at the firmware level over the Q25 USB port as long as `Call end` is **not** held while running `echo 1 > /proc/firmware_upgrade && sleep 0.5 && echo 2 > /proc/firmware_upgrade`. Keep in mind this also will break while running if the Q25 display turns off and the device sleeps. To restore normal operation `echo 0 > /proc/firmware_upgrade` and device sleep + wakeup should do the trick.
+
+### Applying keyboard firmware upgrades
+These can be performed on Droidian too similar to [the Android instructions](https://duc1607.notion.site/Update-Keyboard-Firmware-2e4709b7d17c80309a11f50d4812c850) except ideally just [over SSH](#ssh-access) instead, or with on-screen keyboard if you prefer:
+```sh
+# 1. turn off the keyboard
+echo 1 > /proc/firmware_upgrade
+
+# 2. while holding Call end on the keyboard begin firmware upgrade with below
+echo 2 > /proc/firmware_upgrade
+
+# 3. on PC copy e.g. "Q25_KB_FW-v1.2_Release.uf2" to the newly visible mass storage device
+
+# 4. rebooting your Q25 to finalize the keyboard fw upgrade
+sudo reboot
+```
 
 
 ## Internet in initramfs recovery

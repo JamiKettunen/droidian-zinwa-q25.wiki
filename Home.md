@@ -332,7 +332,7 @@ As interesting info for now I recently came across https://wiki.linuxfoundation.
 An RP2040 microcontroller is powering the keyboard hw -> main CPU communication over I2C. The firmware is based on https://github.com/solderparty/i2c_puppet (v1.1 shipped so far) with https://github.com/wallComputer/bbqX0kbd_driver being the basis of Zinwa's modified `bbqX0kbd.ko` kernel driver which we so far don't have sources of (either)..
 
 ### Using to control PC via USB
-While not exactly intended for it the [below firmware upgrade node](#applying-keyboard-firmware-upgrades) can be used to put the keyboard into "PC mode" at the firmware level over the Q25 USB port as long as `Call end` is **not** held while running `echo 1 > /proc/firmware_upgrade && sleep 0.5 && echo 2 > /proc/firmware_upgrade`. Keep in mind this also will break while running if the Q25 display turns off and the device sleeps. To restore normal operation `echo 0 > /proc/firmware_upgrade` and device sleep + wakeup should do the trick.
+While not exactly intended for it the [below firmware upgrade node](#applying-keyboard-firmware-upgrades) can be used to put the keyboard into "PC mode" at the firmware level over the Q25's USB port as long as `Call end` is **not** held while running `echo 1 > /proc/firmware_upgrade && sleep 0.5 && echo 2 > /proc/firmware_upgrade`. Keep in mind this will stop working until re-done if the Q25 display turns off and the device sleeps so you'll probably want to use e.g. the "caffeine" quick setting toggle to keep it on. To restore normal operation `echo 0 > /proc/firmware_upgrade` and device sleep + wakeup should do the trick.
 
 ### Applying keyboard firmware upgrades
 These can be performed on Droidian too similar to [the Android instructions](https://duc1607.notion.site/Update-Keyboard-Firmware-2e4709b7d17c80309a11f50d4812c850) except ideally just [over SSH](#ssh-access) instead, or with on-screen keyboard if you prefer:
@@ -345,7 +345,7 @@ echo 2 > /proc/firmware_upgrade
 
 # 3. on PC copy e.g. "Q25_KB_FW-v1.2_Release.uf2" to the newly visible mass storage device
 
-# 4. rebooting your Q25 to finalize the keyboard fw upgrade
+# 4. reboot your Q25 to finalize the keyboard fw upgrade
 sudo reboot
 ```
 

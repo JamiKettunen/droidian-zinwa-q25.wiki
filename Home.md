@@ -70,9 +70,9 @@ where `sdXY` should be replaced with a (newly created) partition dedicated for D
 This is where things can get interesting; not only can you boot Droidian from microSD and keep Android using `userdata` etc as normal but you could also even repartition the Q25's UFS internal storage and "donate" some `userdata` space for a new `linux` partition :)
 
 #### Firmware preparation/upgrade
-We'll flash both slots (A for Android, B for Droidian) with ideally an up-to-date stock firmware [as linked in step 1 of the rooting guide](https://duc1607.notion.site/Root-2b4709b7d17c80f1bdf2d5f2ac292924) to ensure no boot failures due to slot B being in an unknown state etc. With a terminal open in e.g. extracted `OS-quick-settings-1201-Q25-GMS.zip` dir and Q25 in [bootloader mode](#entering-bootloaderfastboot-mode) (you can skip the next codeblock only if `fastboot getvar current-slot` is already `a` and you've confirmed the previously booted Android build to be identical in version):
+We'll flash both slots (A for Android, B for Droidian) with ideally an up-to-date stock firmware [as linked in step 1 of the rooting guide](https://duc1607.notion.site/Root-2b4709b7d17c80f1bdf2d5f2ac292924) to ensure no boot failures due to slot B being in an unknown state etc. With a terminal open in e.g. extracted `OS-new-camera-0120-Q25-GMS.zip` dir and Q25 in [bootloader mode](#entering-bootloaderfastboot-mode) (you can skip the next codeblock only if `fastboot getvar current-slot` is already `a` and you've confirmed the previously booted Android build to be identical in version):
 ```sh
-fastboot flash preloader_a preloader_q20_v1_factory.bin
+fastboot flash preloader_a preloader_q20_v12_factory.bin
 fastboot flash vbmeta_a vbmeta.img
 fastboot flash vbmeta_system_a vbmeta_system.img
 fastboot flash vbmeta_vendor_a vbmeta_vendor.img
@@ -94,7 +94,7 @@ fastboot flash super super.img
 ```
 Regardless if the above was skipped you must setup the firmware for Droidian's slot B (excluding shared `logo` & `super` partitions and `boot_b`):
 ```sh
-fastboot flash preloader_b preloader_q20_v1_factory.bin
+fastboot flash preloader_b preloader_q20_v12_factory.bin
 fastboot flash vbmeta_b vbmeta.img
 fastboot flash vbmeta_system_b vbmeta_system.img
 fastboot flash vbmeta_vendor_b vbmeta_vendor.img
@@ -113,7 +113,7 @@ fastboot flash tee_b tee.img
 ```
 With the base firmware ready we can make the device use slot B (in case it wasn't already) and flash the Droidian `boot.img`:
 ```sh
-fastboot set_active b flash boot_b droidian-boot-5.10.*.img
+fastboot set_active b flash boot_b droidian-boot-*.img
 ```
 
 As important caveats with a dual-boot setup: **DO NOT** use local OTA feature inside Android (or `adb sideload` in recovery) to update as this will overwrite the inactive (Droidian) B slot's `boot` partition replacing it with the new Android one instead.

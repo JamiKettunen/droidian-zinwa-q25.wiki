@@ -320,7 +320,7 @@ To build `boot.img` clone https://gitlab.com/deathmist/halium-gki/tree/q25-droid
 # NOTE: append " -m" for one-time https://en.wikipedia.org/wiki/Menuconfig; after ran once prefer
 #       tweaking cloned workdir/downloads/kernel-android-common/arch/arm64/configs/droidian.config
 #       see .gitlab-ci.yml for potentially missing build-time deps (on Debian-based)
-./build.sh
+./build.sh -k
 fastboot flash boot workdir/tmp/partitions/boot.img reboot
 ```
 Keep in mind if an additionally enabled config (such as `CONFIG_CGROUP_PIDS=y`) breaks the KMI ABI it will prevent a successfull boot and there's likely no easy way around except hoping we get GPL2 device-specific sources or at least all the modifications done for Q25 from Zinwa; https://github.com/Anything-at-25-00/android_kernel_common_android12-5.10/commit/2476d26 in these cases may get you to rootfs but still without all normally loaded 330 modules up.

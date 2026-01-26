@@ -44,7 +44,7 @@ Similar deal also for `recovery` mode replacing `bootloader` with it in the abov
 
 
 ### Preparations
-1. [Unlocked bootloader](https://duc1607.notion.site/Unlock-Bootloader-2a5709b7d17c8078afc5cbfbed3c2cf1)
+1. [Unlocked bootloader](https://docmost.amxd.de/share/ur69ol18xd/p/unlock-bootloader-32RcCo0gfC)
 2. Stay in or enter bootloader mode again
 3. Download [latest ready-to-flash release artifacts](https://github.com/JamiKettunen/droidian-zinwa-q25/releases/latest) (or create your own with [`mkrootfs.sh`](https://github.com/JamiKettunen/droidian-zinwa-q25/blob/master/mkrootfs.sh) & [kernel build steps](#kernel-source-and-building-bootimg))
 
@@ -70,7 +70,7 @@ where `sdXY` should be replaced with a (newly created) partition dedicated for D
 This is where things can get interesting; not only can you boot Droidian from microSD and keep Android using `userdata` etc as normal but you could also even repartition the Q25's UFS internal storage and "donate" some `userdata` space for a new `linux` partition :)
 
 #### Firmware preparation/upgrade
-We'll flash both slots (A for Android, B for Droidian) with ideally an up-to-date stock firmware [as linked in step 1 of the rooting guide](https://duc1607.notion.site/Root-2b4709b7d17c80f1bdf2d5f2ac292924) to ensure no boot failures due to slot B being in an unknown state etc. With a terminal open in e.g. extracted `OS-new-camera-0120-Q25-GMS.zip` dir and Q25 in [bootloader mode](#entering-bootloaderfastboot-mode) (you can skip the next codeblock only if `fastboot getvar current-slot` is already `a` and you've confirmed the previously booted Android build to be identical in version):
+We'll flash both slots (A for Android, B for Droidian) with ideally an up-to-date stock firmware `OS` (not `OTA`) archive [as linked in step 1 of the OTA Updates guide](https://docmost.amxd.de/share/ur69ol18xd/p/ota-updates-TiWU5tnb2n) to ensure no boot failures due to slot B being in an unknown state etc. With a terminal open in e.g. extracted `OS-new-camera-0120-Q25-GMS.zip` dir and Q25 in [bootloader mode](#entering-bootloaderfastboot-mode) (you can skip the next codeblock only if `fastboot getvar current-slot` is already `a` and you've confirmed the previously booted Android build to be identical in version):
 ```sh
 fastboot flash preloader_a preloader_q20_v1*_factory.bin
 fastboot flash vbmeta_a vbmeta.img
@@ -335,7 +335,7 @@ An RP2040 microcontroller is powering the keyboard hw -> main CPU communication 
 While not exactly intended for it the [below firmware upgrade node](#applying-keyboard-firmware-upgrades) can be used to put the keyboard into "PC mode" at the firmware level over the Q25's USB port as long as `Call end` is **not** held while running `echo 1 > /proc/firmware_upgrade && sleep 0.5 && echo 2 > /proc/firmware_upgrade`. Keep in mind this will stop working until re-done if the Q25 display turns off and the device sleeps so you'll probably want to use e.g. the "caffeine" quick setting toggle to keep it on. To restore normal operation `echo 0 > /proc/firmware_upgrade` and device sleep + wakeup should do the trick.
 
 ### Applying keyboard firmware upgrades
-These can be performed on Droidian too similar to [the Android instructions](https://duc1607.notion.site/Update-Keyboard-Firmware-2e4709b7d17c80309a11f50d4812c850) except ideally just [over SSH](#ssh-access) instead, or with on-screen keyboard if you prefer:
+These can be performed on Droidian too similar to [the Android instructions](https://docmost.amxd.de/share/ur69ol18xd/p/update-keyboard-firmware-SVOJOoKDzD) except ideally just [over SSH](#ssh-access) instead, or with on-screen keyboard if you prefer:
 ```sh
 # 1. turn off the keyboard
 echo 1 > /proc/firmware_upgrade

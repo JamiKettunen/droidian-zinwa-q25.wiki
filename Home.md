@@ -328,26 +328,21 @@ Keep in mind if an additionally enabled config (such as `CONFIG_CGROUP_PIDS=y`) 
 As interesting info for now I recently came across https://wiki.linuxfoundation.org/civilinfrastructureplatform/start#kernel_maintainership and it seems we're in luck to receive SLTS v5.10 maintenance until 2031-01 despite upstream EOL being under a year away now :)
 
 
-## Keyboard
+## Misc keyboard stuff
 An RP2040 microcontroller is powering the keyboard hw -> main CPU communication over I2C. The firmware is based on https://github.com/solderparty/i2c_puppet (v1.1 shipped so far) with https://github.com/wallComputer/bbqX0kbd_driver being the basis of Zinwa's modified `bbqX0kbd.ko` kernel driver which we so far don't have sources of (either)..
+
+### Enable "call end to wakeup"
+On the stock OS this feature is under `Settings` > `Keyboard function switching` and can be enabled at the cost of some power usage presumably. On Droidian one can run `echo 1 > /proc/q20_spec_power_flag` (with `0` being the default disabled state) to do the same which could be automated on boot with a systemd service for example.
 
 ### Using to control PC via USB
 While not exactly intended for it the [below firmware upgrade node](#applying-keyboard-firmware-upgrades) can be used to put the keyboard into "PC mode" at the firmware level over the Q25's USB port as long as `Call end` is **not** held while running `echo 1 > /proc/firmware_upgrade && sleep 0.5 && echo 2 > /proc/firmware_upgrade`. Keep in mind this will stop working until re-done if the Q25 display turns off and the device sleeps so you'll probably want to use e.g. the "caffeine" quick setting toggle to keep it on. To restore normal operation `echo 0 > /proc/firmware_upgrade` and device sleep + wakeup should do the trick.
 
 ### Applying keyboard firmware upgrades
-These can be performed on Droidian too similar to [the Android instructions](https://docmost.amxd.de/share/ur69ol18xd/p/update-keyboard-firmware-SVOJOoKDzD) except ideally just [over SSH](#ssh-access) instead, or with on-screen keyboard if you prefer:
-```sh
-# 1. turn off the keyboard
-echo 1 > /proc/firmware_upgrade
-
-# 2. while holding Call end on the keyboard begin firmware upgrade with below
-echo 2 > /proc/firmware_upgrade
-
-# 3. on PC copy e.g. "Q25_KB_FW-v1.2_Release.uf2" to the newly visible mass storage device
-
-# 4. reboot your Q25 to finalize the keyboard fw upgrade
-sudo reboot
-```
+These can be performed on Droidian too similar to [the Android instructions](https://docmost.amxd.de/share/ur69ol18xd/p/update-keyboard-firmware-SVOJOoKDzD) except ideally just [over SSH](#ssh-access) instead, or with on-screen keyboard in terminal if you prefer:
+1. `echo 1 > /proc/firmware_upgrade` to turn off the keyboard
+2. While holding `Call end` on the keyboard enter `echo 2 > /proc/firmware_upgrade` to begin the firmware upgrade
+3. On PC copy e.g. `Q25_KB_FW-v1.2_Release.uf2` to the newly visible mass storage device
+4. `sudo reboot` your Q25 to finalize the keyboard fw upgrade
 
 
 ## Internet in initramfs recovery

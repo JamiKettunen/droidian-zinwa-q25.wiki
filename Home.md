@@ -246,22 +246,16 @@ sudo apt purge --autoremove -y $wayvnc_builddeps
 
 
 ## Switching to nightly/next/102
-This is the active development branch of Droidian based on `sid` (Debian unstable) instead of `trixie` (Debian 13) which the prebuilt images default to and it may even be unbootable at times. Regardless upgrading if desired is possible with:
+This is the active development branch of Droidian based on `sid` (Debian unstable) instead of `trixie` (Debian 13) which the prebuilt images default to and it may even be unbootable at times. Regardless if desired upgrading which takes a bit over 10 minutes depending on internet speeds is possible with:
 ```sh
 echo 'Acquire::Droidian::Version "next";' | sudo tee /etc/apt/apt.conf.d/90-droidian-snapshot
 sudo rm -rf /var/lib/apt/lists/*
-sudo apt update && sudo apt full-upgrade
-
-# in case of fstrim.service etc failures:
-sudo apt --fix-broken install && sudo apt full-upgrade
-
-# optional cleanup of unused old packages
-sudo apt autoremove
+sudo sh -c 'apt update && DEBIAN_FRONTEND=noninteractive apt full-upgrade -y && apt autoremove -y && reboot'
 ```
 
 
 ## Logs
-If you're not actively or planning to look at `logcat` you could silencing nearly everything with `sudo setprop persist.log.tag S` to let `logd` sleep mode; reset with `setprop persist.log.tag ''`
+If you're not actively or planning to look at `logcat` you could silence nearly everything with `sudo setprop persist.log.tag S` to let `logd` sleep more; reset with `setprop persist.log.tag ''`
 
 For persistent journal log storage on disk over 1 week (e.g. previous boot with `journalctl -b -1`) `sudo apt install droidian-quirks-journald-development`; this also happens to fix `journalctl --user` (allowing `sudo usermod -rG systemd-journal droidian`) for which normally you'd need `--user-unit` instead. To revert back `sudo apt install droidian-quirks-journald-standard`
 
